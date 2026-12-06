@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קליקר פלוס | מערכת טריוויה וקליקרים למגזר החרדי</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Heebo & Rubik for crisp Hebrew typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for Sound Effects & Musical Intros -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for Victory Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: radial-gradient(circle at top right, #0f172a, #1e1b4b, #090d16);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-title {
+            font-family: 'Rubik', sans-serif;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #fde047 0%, #eab308 50%, #ca8a04 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+            transition: all 0.2s ease;
+        }
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+        }
+        .gold-btn:active {
+            transform: translateY(1px);
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .keypad-btn {
+            transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 #0f172a;
+        }
+        .keypad-btn:active, .keypad-pressed {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #0f172a;
+            background-color: #eab308 !important;
+            color: #0f172a !important;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #eab308; 
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-ring {
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-900 font-black text-xl shadow-lg">
+                    <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">קליקר <span class="gold-gradient">פלוס</span></h1>
+                    <p class="text-xs text-slate-400">מערכת טריוויה וקליקרים לקהל, משפחות וישיבות • מותאם לשיתוף מסך ולחיצה מהירה</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="toggleBgMusic()" id="bg-music-btn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-music"></i>
+                    <span class="hidden sm:inline">מוזיקת רקע</span>
+                </button>
+                <button onclick="toggleAudio()" id="audio-btn" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span class="hidden sm:inline">אפקטים</span>
+                </button>
+                <button onclick="resetToSetup()" id="home-btn" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-sm flex items-center gap-2 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>הגדרות משחק</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hidden YouTube Background Music Player (Video ID: 5cIE1Vz_PuI) -->
+    <div id="yt-bg-player-container" class="fixed bottom-0 left-0 w-1 h-1 opacity-0 pointer-events-none overflow-hidden -z-50">
+        <div id="yt-bg-player"></div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+
+        <!-- SCREEN 1: SETUP & PHONE REGISTRATION -->
+        <section id="setup-screen" class="space-y-8 animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="glass-panel rounded-3xl p-6 md:p-10 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold tracking-wider">
+                            <i class="fa-solid fa-star ml-1"></i> הגרסה המורחבת • מעל 70 שאלות וסקרים!
+                        </span>
+                        <h2 class="text-3xl md:text-5xl font-black leading-tight">
+                            משחק הקליקרים הכשר <br>
+                            <span class="gold-gradient">המהיר והסוחף ביותר!</span>
+                        </h2>
+                        <p class="text-slate-300 text-base md:text-lg leading-relaxed">
+                            שתפו את המסך במקרן או בזום! בזמן המשחק, כל שחקן לוחץ על התשובה שלו (בטלפון הווירטואלי, במקלדת, או בלחיצה ישירה על המסך) – <strong>מי שלוחץ ראשון וצודק גורף את כל הקופה!</strong>
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-2 text-xs text-slate-400">
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-menorah text-amber-400 ml-1"></i> חנוכה ומועדים</span>
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-music text-amber-400 ml-1"></i> פתיחי מוזיקה חרדית</span>
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-book-open text-amber-400 ml-1"></i> גדולי ישראל והיסטוריה</span>
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-scale-balanced text-amber-400 ml-1"></i> הלכה ופרשת שבוע</span>
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-language text-amber-400 ml-1"></i> יידיש ומושגים</span>
+                            <span class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"><i class="fa-solid fa-utensils text-amber-400 ml-1"></i> סקרי אוכל וזוגיות</span>
+                        </div>
+                    </div>
+
+                    <!-- Decorative Visual Card -->
+                    <div class="lg:col-span-5 relative">
+                        <div class="rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl relative group">
+                            <img src="https://images.unsplash.com/photo-1576085898323-218337e3e43c?auto=format&fit=crop&w=800&q=80" 
+                                 onerror="this.src='https://placehold.co/800x500/1e293b/eab308?text=קליקר+פלוס+-+טריוויה+חרדית'" 
+                                 alt="חנוכייה ואווירה חגיגית" 
+                                 class="w-full h-64 object-cover transform group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent flex flex-col justify-end p-5">
+                                <div class="flex items-center gap-3 bg-slate-900/90 backdrop-blur-md p-3 rounded-xl border border-amber-500/30">
+                                    <div class="w-10 h-10 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center animate-pulse">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </div>
+                    <div class="pt-4 md:pt-5 flex items-center gap-2">
+                        <span id="sync-badge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            <i class="fa-solid fa-circle-dot text-amber-400"></i> מוכן לחיבור
+                        </span>
+                        <button type="button" onclick="copyRoomLink()" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition cursor-pointer">
+                            <i class="fa-solid fa-link ml-1"></i> העתק קישור חדר
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player Registration Grid (2 Phones + Names) -->
+            <div class="glass-panel rounded-2xl p-5 border border-amber-500/30 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1 text-center md:text-right">
+                    <h3 class="text-lg font-bold text-amber-400"><i class="fa-solid fa-wifi ml-2"></i> משחק משותף בין 2 מחשבים בזמן אמת</h3>
+                    <p class="text-xs text-slate-300">הזינו את אותו קוד חדר בשני המחשבים ובחרו תפקיד (מחשב 1 / שחקן א' או מחשב 2 / שחקן ב') כדי שהלחיצות יסתנכרנו מיידית!</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">קוד חדר משותף:</label>
+                        <input type="text" id="room-code" value="SHABAT77" maxlength="12"
+                               class="bg-slate-900 border border-amber-500/50 rounded-xl px-3 py-2 text-center font-mono font-bold text-amber-300 uppercase focus:outline-none w-32">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">מי לוחץ ממחשב זה?</label>
+                        <select id="local-role" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+                            <option value="both">שני השחקנים במחשב זה</option>
+                            <option value="1">שחקן א' (מחשב 1)</option>
+                            <option value="2">שחקן ב' (מחשב 2)</option>
+                        </select>
+                    </div>
+                    <div class="pt-4 md:pt-5">
+                        <span id="sync-badge" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            <i class="fa-solid fa-circle-dot text-amber-400"></i> מוכן לחיבור
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Player 1 Card -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-blue-500 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-black text-lg border border-blue-500/30">1</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">שחקן / משפחה א'</h3>
+                                <p class="text-xs text-slate-400">חיבור טלפון כשר ראשון למערכת</p>
+                            </div>
+                        </div>
+                        <span id="p1-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-signal ml-1"></i> מחובר לקו
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">שם משתמש / משפחה:</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-slate-500"></i>
+                                <input type="text" id="p1-name" value="משפחת כהן" placeholder="הזן שם שחקן..." 
+                                       class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 pr-10 pl-4 text-white focus:outline-none focus:border-blue-500 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">מספר טלפון כשר (לזיהוי שיחה):</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-mobile-screen-button absolute right-3.5 top-3.5 text-slate-500"></i>
+                                <input type="tel" id="p1-phone" value="052-7612345" placeholder="05X-XXXXXXX" dir="ltr"
+                                       class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 pr-10 pl-4 text-right text-white font-mono focus:outline-none focus:border-blue-500 transition">
+                            </div>
+                        </div>
+                        <div class="bg-blue-950/40 border border-blue-800/40 rounded-xl p-3 text-xs text-blue-200 flex items-center justify-between">
+                            <span><i class="fa-solid fa-keyboard ml-1"></i> קיצור מקלדת למחשב:</span>
+                            <span class="font-mono font-bold bg-blue-900/80 px-2 py-1 rounded">מקשים 1, 2, 3, 4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player 2 Card -->
+                <div class="glass-panel rounded-2xl p-6 border-t-4 border-rose-500 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-black text-lg border border-rose-500/30">2</span>
+                            <div>
+                                <h3 class="text-xl font-bold text-white">שחקן / משפחה ב'</h3>
+                                <p class="text-xs text-slate-400">חיבור טלפון כשר שני למערכת</p>
+                            </div>
+                        </div>
+                        <span id="p2-status" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                            <i class="fa-solid fa-signal ml-1"></i> מחובר לקו
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">שם משתמש / משפחה:</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-slate-500"></i>
+                                <input type="text" id="p2-name" value="משפחת לוי" placeholder="הזן שם שחקן..." 
+                                       class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 pr-10 pl-4 text-white focus:outline-none focus:border-rose-500 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">מספר טלפון כשר (לזיהוי שיחה):</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-mobile-screen-button absolute right-3.5 top-3.5 text-slate-500"></i>
+                                <input type="tel" id="p2-phone" value="054-8498765" placeholder="05X-XXXXXXX" dir="ltr"
+                                       class="w-full bg-slate-900/90 border border-slate-700 rounded-xl py-2.5 pr-10 pl-4 text-right text-white font-mono focus:outline-none focus:border-rose-500 transition">
+                            </div>
+                        </div>
+                        <div class="bg-rose-950/40 border border-rose-800/40 rounded-xl p-3 text-xs text-rose-200 flex items-center justify-between">
+                            <span><i class="fa-solid fa-keyboard ml-1"></i> קיצור מקלדת למחשב:</span>
+                            <span class="font-mono font-bold bg-rose-900/80 px-2 py-1 rounded">מקשים Q, W, E, R (או לחיצה בטלפון)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Selection & Start Button -->
+            <div class="glass-panel rounded-2xl p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/70 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-layer-group text-amber-400 ml-2"></i> בחירת נושאי השאלות והסקרים</h3>
+                        <p class="text-xs text-slate-400">סמנו את הקטגוריות שתרצו לכלול במשחק (ברירת מחדל: הכל כלול!)</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs text-slate-300">מספר שאלות:</label>
+                        <select id="question-count" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-amber-400 font-bold focus:outline-none">
+                            <option value="10">10 שאלות (משחק מהיר)</option>
+                            <option value="20" selected>20 שאלות (קלאסי)</option>
+                            <option value="40">40 שאלות (ארוך)</option>
+                            <option value="70">כל המאגר (70+ שאלות!)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Categories Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="category-checkboxes">
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="chanukah" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-menorah text-amber-400 ml-1"></i> חנוכה וחגים</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="music" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-music text-purple-400 ml-1"></i> מוזיקה ופתיחים</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="rabbis" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-book-bible text-blue-400 ml-1"></i> רבנים והיסטוריה</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="halacha" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-scale-balanced text-teal-400 ml-1"></i> הלכה ופרשת שבוע</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="yiddish" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-language text-orange-400 ml-1"></i> יידיש ומושגים</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="intellect" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-brain text-emerald-400 ml-1"></i> אקטואליה ואינטלקט</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="science" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-atom text-cyan-400 ml-1"></i> מדע וארץ ישראל</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl bg-slate-800/60 border border-slate-700 hover:border-amber-500/50 transition">
+                        <input type="checkbox" value="polls" checked class="accent-amber-500 w-4 h-4">
+                        <span class="text-sm font-medium"><i class="fa-solid fa-poll text-rose-400 ml-1"></i> סקרי אוכל וזוגיות</span>
+                    </label>
+                </div>
+
+                <!-- Validation Message Box -->
+                <div id="setup-error" class="hidden p-3 rounded-xl bg-red-500/20 border border-red-500/50 text-red-200 text-sm text-center"></div>
+
+                <div class="pt-2 flex justify-center">
+                    <button onclick="startGame()" class="gold-btn text-slate-950 font-black text-xl px-10 py-4 rounded-2xl flex items-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-play"></i>
+                        <span>התחל משחק קליקרים עכשיו!</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- SCREEN 2: ACTIVE GAMEPLAY -->
+        <section id="game-screen" class="hidden space-y-5">
+            
+            <!-- Top Scoreboard & Timer Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <!-- Player 1 Score Card -->
+                <div id="p1-board" class="md:col-span-4 glass-panel rounded-2xl p-4 border-r-4 border-blue-500 flex items-center justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping"></span>
+                            <h4 id="display-p1-name" class="font-bold text-lg text-white">משפחת כהן</h4>
+                        </div>
+                        <p id="display-p1-phone" class="text-xs text-slate-400 font-mono">052-7612345</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-xs text-slate-400 block">ניקוד</span>
+                        <span id="p1-score" class="text-3xl font-black text-blue-400">0</span>
+                    </div>
+                </div>
+
+                <!-- Center Timer & Progress -->
+                <div class="md:col-span-4 glass-panel rounded-2xl p-3 flex flex-col items-center justify-center text-center">
+                    <div class="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">
+                        <span id="q-counter">שאלה 1 מתוך 12</span>
+                        <span>•</span>
+                        <span id="q-category-badge" class="bg-amber-500/20 px-2 py-0.5 rounded">חנוכה</span>
+                    </div>
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-slate-700" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="timer-ring" class="text-amber-400 transition-all duration-1000 ease-linear" stroke-dasharray="100, 100" stroke-width="3.5" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <span id="timer-text" class="absolute text-xl font-black text-white">15</span>
+                    </div>
+                </div>
+
+                <!-- Player 2 Score Card -->
+                <div id="p2-board" class="md:col-span-4 glass-panel rounded-2xl p-4 border-l-4 border-rose-500 flex items-center justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                            <h4 id="display-p2-name" class="font-bold text-lg text-white">משפחת לוי</h4>
+                        </div>
+                        <p id="display-p2-phone" class="text-xs text-slate-400 font-mono">054-8498765</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-xs text-slate-400 block">ניקוד</span>
+                        <span id="p2-score" class="text-3xl font-black text-rose-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Question Stage & Kosher Phone Simulators -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                
+                <!-- Player 1 Kosher Phone Keypad (Left/Right in RTL) -->
+                <div class="lg:col-span-3 glass-panel rounded-3xl p-4 flex flex-col justify-between border border-blue-500/30 order-2 lg:order-1">
+                    <div class="text-center border-b border-slate-700/70 pb-2 mb-3">
+                        <span class="text-xs text-blue-400 font-bold"><i class="fa-solid fa-mobile-retro ml-1"></i> טלפון כשר 1</span>
+                        <div id="pad1-name" class="font-bold text-sm truncate">משפחת כהן</div>
+                        <div id="pad1-status" class="text-xs text-slate-400 mt-1 h-4">ממתין להקשה...</div>
+                    </div>
+                    
+                    <!-- Kosher Phone Screen -->
+                    <div class="bg-emerald-950/80 border-2 border-slate-700 rounded-xl p-3 mb-3 text-center font-mono">
+                        <div class="text-[10px] text-emerald-400 flex justify-between">
+                            <span>כשר למהדרין</span>
+                            <span><i class="fa-solid fa-battery-full"></i></span>
+                        </div>
+                        <div id="pad1-screen" class="text-lg font-bold text-emerald-300 my-1">הקש 1 - 4</div>
+                    </div>
+
+                    <!-- Keypad 1-4 -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="handlePlayerInput(1, 1)" id="p1-key-1" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">1</button>
+                        <button onclick="handlePlayerInput(1, 2)" id="p1-key-2" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">2</button>
+                        <button onclick="handlePlayerInput(1, 3)" id="p1-key-3" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">3</button>
+                        <button onclick="handlePlayerInput(1, 4)" id="p1-key-4" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">4</button>
+                    </div>
+                    <p class="text-[11px] text-center text-slate-400 mt-3">במקלדת: מקשים <span class="text-blue-400 font-bold">1, 2, 3, 4</span></p>
+                </div>
+
+                <!-- Center Question Card -->
+                <div class="lg:col-span-6 glass-panel rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden order-1 lg:order-2">
+                    <!-- Question Image & Audio Intro Player -->
+                    <div class="relative rounded-2xl overflow-hidden h-48 sm:h-56 mb-4 border border-slate-700 bg-slate-900">
+                        <img id="q-image" src="" alt="תמונת שאלה" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+                        
+                        <!-- Musical Intro Button (Visible only on Music questions) -->
+                        <div id="music-player-overlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+                            <button onclick="playCurrentMusicIntro()" class="w-16 h-16 rounded-full gold-btn text-slate-950 text-2xl flex items-center justify-center mb-2 animate-ring cursor-pointer">
+                                <i class="fa-solid fa-music"></i>
+                            </button>
+                            <span class="text-amber-300 font-bold text-sm">לחצו להשמעת פתיח הניגון החרדי שוב!</span>
+                            <span id="music-hint" class="text-xs text-slate-300 mt-1">האזינו למנגינה וזהו את השיר / הזמר</span>
+                        </div>
+
+                        <!-- Poll Badge -->
+                        <div id="poll-badge" class="hidden absolute top-3 right-3 bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                            <i class="fa-solid fa-fire ml-1"></i> שאלת סקר! כל תשובה מזכה בנקודות (המהיר מנצח!)
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <div class="text-center mb-4">
+                        <h2 id="q-text" class="text-xl sm:text-2xl font-black text-white leading-snug">
+                            טוען שאלה...
+                        </h2>
+                        <p class="text-[11px] text-amber-400/80 mt-1"><i class="fa-solid fa-hand-pointer ml-1"></i> טיפ: ניתן ללחוץ גם ישירות על כפתורי התשובה כאן למטה!</p>
+                    </div>
+
+                    <!-- 4 Answers Grid (Now Clickable Directly!) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="answers-container">
+                        <!-- Answer 1 -->
+                        <div id="ans-box-1" class="p-3 rounded-xl bg-slate-800/90 border-2 border-slate-700 flex flex-col justify-between gap-2 transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">1</span>
+                                <span id="ans-text-1" class="font-bold text-sm sm:text-base text-slate-100">תשובה 1</span>
+                            </div>
+                            <div class="flex gap-1.5 pt-1 border-t border-slate-700/50">
+                                <button onclick="handlePlayerInput(1, 1)" class="flex-1 py-1 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה א'</button>
+                                <button onclick="handlePlayerInput(2, 1)" class="flex-1 py-1 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה ב'</button>
+                            </div>
+                        </div>
+                        <!-- Answer 2 -->
+                        <div id="ans-box-2" class="p-3 rounded-xl bg-slate-800/90 border-2 border-slate-700 flex flex-col justify-between gap-2 transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">2</span>
+                                <span id="ans-text-2" class="font-bold text-sm sm:text-base text-slate-100">תשובה 2</span>
+                            </div>
+                            <div class="flex gap-1.5 pt-1 border-t border-slate-700/50">
+                                <button onclick="handlePlayerInput(1, 2)" class="flex-1 py-1 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה א'</button>
+                                <button onclick="handlePlayerInput(2, 2)" class="flex-1 py-1 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה ב'</button>
+                            </div>
+                        </div>
+                        <!-- Answer 3 -->
+                        <div id="ans-box-3" class="p-3 rounded-xl bg-slate-800/90 border-2 border-slate-700 flex flex-col justify-between gap-2 transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">3</span>
+                                <span id="ans-text-3" class="font-bold text-sm sm:text-base text-slate-100">תשובה 3</span>
+                            </div>
+                            <div class="flex gap-1.5 pt-1 border-t border-slate-700/50">
+                                <button onclick="handlePlayerInput(1, 3)" class="flex-1 py-1 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה א'</button>
+                                <button onclick="handlePlayerInput(2, 3)" class="flex-1 py-1 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה ב'</button>
+                            </div>
+                        </div>
+                        <!-- Answer 4 -->
+                        <div id="ans-box-4" class="p-3 rounded-xl bg-slate-800/90 border-2 border-slate-700 flex flex-col justify-between gap-2 transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black text-base flex items-center justify-center shrink-0">4</span>
+                                <span id="ans-text-4" class="font-bold text-sm sm:text-base text-slate-100">תשובה 4</span>
+                            </div>
+                            <div class="flex gap-1.5 pt-1 border-t border-slate-700/50">
+                                <button onclick="handlePlayerInput(1, 4)" class="flex-1 py-1 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה א'</button>
+                                <button onclick="handlePlayerInput(2, 4)" class="flex-1 py-1 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold transition cursor-pointer">לחיצה ב'</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Round Result Banner (Appears after answer/timeout) -->
+                    <div id="round-feedback" class="hidden mt-4 p-4 rounded-2xl bg-slate-900/95 border border-amber-500/40 text-center space-y-2">
+                        <div id="feedback-title" class="text-lg font-black text-amber-400"></div>
+                        <p id="feedback-desc" class="text-xs sm:text-sm text-slate-300"></p>
+                        <button onclick="nextQuestion()" class="mt-2 px-6 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+                            לשאלה הבאה <i class="fa-solid fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Player 2 Kosher Phone Keypad -->
+                <div class="lg:col-span-3 glass-panel rounded-3xl p-4 flex flex-col justify-between border border-rose-500/30 order-3">
+                    <div class="text-center border-b border-slate-700/70 pb-2 mb-3">
+                        <span class="text-xs text-rose-400 font-bold"><i class="fa-solid fa-mobile-retro ml-1"></i> טלפון כשר 2</span>
+                        <div id="pad2-name" class="font-bold text-sm truncate">משפחת לוי</div>
+                        <div id="pad2-status" class="text-xs text-slate-400 mt-1 h-4">ממתין להקשה...</div>
+                    </div>
+                    
+                    <!-- Kosher Phone Screen -->
+                    <div class="bg-emerald-950/80 border-2 border-slate-700 rounded-xl p-3 mb-3 text-center font-mono">
+                        <div class="text-[10px] text-emerald-400 flex justify-between">
+                            <span>כשר למהדרין</span>
+                            <span><i class="fa-solid fa-battery-full"></i></span>
+                        </div>
+                        <div id="pad2-screen" class="text-lg font-bold text-emerald-300 my-1">הקש 1 - 4</div>
+                    </div>
+
+                    <!-- Keypad 1-4 -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="handlePlayerInput(2, 1)" id="p2-key-1" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">1</button>
+                        <button onclick="handlePlayerInput(2, 2)" id="p2-key-2" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">2</button>
+                        <button onclick="handlePlayerInput(2, 3)" id="p2-key-3" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">3</button>
+                        <button onclick="handlePlayerInput(2, 4)" id="p2-key-4" class="keypad-btn bg-slate-800 hover:bg-slate-700 text-white font-black text-2xl py-4 rounded-xl border border-slate-600">4</button>
+                    </div>
+                    <p class="text-[11px] text-center text-slate-400 mt-3">במקלדת: מקשים <span class="text-rose-400 font-bold">Q, W, E, R</span></p>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- SCREEN 3: FINAL PODIUM & WINNER -->
+        <section id="winner-screen" class="hidden max-w-3xl mx-auto w-full text-center space-y-6">
+            <div class="glass-panel rounded-3xl p-8 md:p-12 border-2 border-amber-500/40 relative overflow-hidden">
+                <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-slate-950 text-5xl shadow-2xl mb-4 animate-bounce">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                
+                <span class="text-amber-400 font-bold tracking-widest uppercase text-sm">סיכום משחק הקליקרים</span>
+                <h2 id="winner-headline" class="text-3xl md:text-5xl font-black text-white mt-2 mb-2">
+                    המנצחים הגדולים: משפחת כהן!
+                </h2>
+                <p id="winner-subtext" class="text-slate-300 text-base mb-8">
+                    הפגנתם ידע מדהים ומהירות תגובה יוצאת דופן על המקשים!
+                </p>
+
+                <!-- Final Scores Comparison -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <div id="final-card-1" class="p-5 rounded-2xl bg-slate-900/90 border border-blue-500/40">
+                        <div class="text-sm text-blue-400 font-bold" id="final-p1-name">משפחת כהן</div>
+                        <div class="text-xs text-slate-500 font-mono mb-2" id="final-p1-phone">052-7612345</div>
+                        <div class="text-4xl font-black text-white" id="final-p1-score">0 נק'</div>
+                    </div>
+                    <div id="final-card-2" class="p-5 rounded-2xl bg-slate-900/90 border border-rose-500/40">
+                        <div class="text-sm text-rose-400 font-bold" id="final-p2-name">משפחת לוי</div>
+                        <div class="text-xs text-slate-500 font-mono mb-2" id="final-p2-phone">054-8498765</div>
+                        <div class="text-4xl font-black text-white" id="final-p2-score">0 נק'</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="startGame()" class="gold-btn text-slate-950 font-black px-8 py-3.5 rounded-xl flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>משחק חוזר עם שאלות חדשות</span>
+                    </button>
+                    <button onclick="resetToSetup()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3.5 rounded-xl border border-slate-600 transition cursor-pointer">
+                        <i class="fa-solid fa-users-gear ml-1"></i>
+                        <span>שינוי שחקנים וטלפונים</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        <p>קליקר פלוס • מערכת טריוויה ומשחקי קהל כשרה בסגנון טריקס | מותאם למחשב, טאבלט וטלפונים כשרים</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC & QUESTION DATABASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- REAL-TIME CLOUD SYNC SETUP (FIRESTORE) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let roomUnsubscribe = null;
+        let activeRoomId = "SHABAT77";
+        let localRole = "both"; // "both" | "1" | "2"
+        let isApplyingRemoteState = false;
+
+        async function initRealtimeSync() {
+            const syncBadge = document.getElementById('sync-badge');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    if (syncBadge) syncBadge.innerHTML = '<i class="fa-solid fa-laptop text-sky-400"></i> מצב מקומי';
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<i class="fa-solid fa-check-circle text-emerald-400"></i> סנכרון פעיל';
+                }
+            } catch (err) {
+                console.warn("Realtime sync fallback to local mode:", err);
+                if (syncBadge) {
+                    syncBadge.innerHTML = '<i class="fa-solid fa-circle-exclamation text-amber-400"></i> מצב מקומי';
+                }
+            }
+        }
+
+        function subscribeToRoom(roomCode) {
+            if (!db || !currentUser) return;
+            if (roomUnsubscribe) {
+                roomUnsubscribe();
+                roomUnsubscribe = null;
+            }
+            const cleanCode = (roomCode || "SHABAT77").trim().toUpperCase();
+            activeRoomId = cleanCode;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'trix_rooms', cleanCode);
+
+            roomUnsubscribe = onSnapshot(roomRef, (snap) => {
+                if (!snap.exists()) return;
+                const remote = snap.data();
+                if (!remote || remote.senderUid === currentUser.uid) return;
+                applyRemoteGameState(remote);
+            }, (err) => {
+                console.error("Room snapshot error:", err);
+            });
+        }
+
+        async function broadcastGameState(actionType = "sync") {
+            if (!db || !currentUser || isApplyingRemoteState) return;
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'trix_rooms', activeRoomId);
+                await setDoc(roomRef, {
+                    senderUid: currentUser.uid,
+                    actionType,
+                    updatedAt: Date.now(),
+                    started: !document.getElementById('game-screen').classList.contains('hidden'),
+                    finished: !document.getElementById('winner-screen').classList.contains('hidden'),
+                    p1: gameState.p1,
+                    p2: gameState.p2,
+                    questionIds: gameState.questions.map(q => q.question),
+                    currentIndex: gameState.currentIndex,
+                    roundActive: gameState.roundActive
+                }, { merge: true });
+            } catch (err) {
+                console.error("Broadcast error:", err);
+            }
+        }
+
+        function applyRemoteGameState(remote) {
+            isApplyingRemoteState = true;
+            try {
+                gameState.p1 = { ...gameState.p1, ...remote.p1 };
+                gameState.p2 = { ...gameState.p2, ...remote.p2 };
+                gameState.currentIndex = remote.currentIndex || 0;
+                gameState.roundActive = Boolean(remote.roundActive);
+
+                if (Array.isArray(remote.questionIds) && remote.questionIds.length > 0) {
+                    const reconstructed = remote.questionIds
+                        .map(qText => questionDatabase.find(item => item.question === qText))
+                        .filter(Boolean);
+                    if (reconstructed.length > 0) {
+                        gameState.questions = reconstructed;
+                    }
+                }
+
+                document.getElementById('display-p1-name').textContent = gameState.p1.name;
+                document.getElementById('display-p1-phone').textContent = gameState.p1.phone;
+                document.getElementById('pad1-name').textContent = gameState.p1.name;
+                document.getElementById('p1-score').textContent = gameState.p1.score;
+
+                document.getElementById('display-p2-name').textContent = gameState.p2.name;
+                document.getElementById('display-p2-phone').textContent = gameState.p2.phone;
+                document.getElementById('pad2-name').textContent = gameState.p2.name;
+                document.getElementById('p2-score').textContent = gameState.p2.score;
+
+                if (remote.finished) {
+                    clearInterval(gameState.timerInterval);
+                    showFinalWinner(true);
+                } else if (remote.started) {
+                    document.getElementById('setup-screen').classList.add('hidden');
+                    document.getElementById('winner-screen').classList.add('hidden');
+                    document.getElementById('game-screen').classList.remove('hidden');
+                    document.getElementById('home-btn').classList.remove('hidden');
+                    loadQuestion(true);
+                }
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+
+        initRealtimeSync();
+
+        // --- RELIABLE BACKGROUND MUSIC ENGINE (Tone.js Hasidic Loop + YouTube Fallback) ---
+        let ytPlayer = null;
+        let bgMusicPlaying = false;
+        let ytApiReady = false;
+        let bgLoopInterval = null;
+        let bgSynth = null;
+        let bgStep = 0;
+
+        // Melodic sequence in D minor / Freygish feel for continuous pleasant background music
+        const bgTrackNotes = [
+            { note: "D4", dur: "8n" }, { note: "F4", dur: "8n" }, { note: "A4", dur: "8n" }, { note: "G4", dur: "8n" },
+            { note: "F4", dur: "8n" }, { note: "E4", dur: "8n" }, { note: "D4", dur: "4n" },
+            { note: "A3", dur: "8n" }, { note: "D4", dur: "8n" }, { note: "F4", dur: "8n" }, { note: "A4", dur: "8n" },
+            { note: "C5", dur: "8n" }, { note: "Bb4", dur: "8n" }, { note: "A4", dur: "4n" },
+            { note: "G4", dur: "8n" }, { note: "A4", dur: "8n" }, { note: "Bb4", dur: "8n" }, { note: "A4", dur: "8n" },
+            { note: "G4", dur: "8n" }, { note: "F4", dur: "8n" }, { note: "E4", dur: "4n" },
+            { note: "F4", dur: "8n" }, { note: "E4", dur: "8n" }, { note: "D4", dur: "8n" }, { note: "C#4", dur: "8n" },
+            { note: "D4", dur: "2n" }
+        ];
+
+        async function startBgLoop() {
+            if (bgMusicPlaying) return;
+            await Tone.start();
+            if (!bgSynth) {
+                bgSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.02, decay: 0.15, sustain: 0.2, release: 0.3 }
+                }).toDestination();
+                bgSynth.volume.value = -16;
+            }
+            bgMusicPlaying = true;
+            updateBgMusicBtn();
+
+            if (bgLoopInterval) clearInterval(bgLoopInterval);
+            bgLoopInterval = setInterval(() => {
+                if (!bgMusicPlaying || !bgSynth) return;
+                const item = bgTrackNotes[bgStep % bgTrackNotes.length];
+                bgSynth.triggerAttackRelease(item.note, item.dur);
+                bgStep++;
+            }, 300);
+
+            // Also attempt YouTube API in background if not blocked
+            if (ytApiReady && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                try {
+                    ytPlayer.setVolume(25);
+                    ytPlayer.playVideo();
+                } catch (err) {
+                    // Ignore YouTube iframe restrictions
+                }
+            }
+        }
+
+        function stopBgLoop() {
+            bgMusicPlaying = false;
+            if (bgLoopInterval) {
+                clearInterval(bgLoopInterval);
+                bgLoopInterval = null;
+            }
+            if (ytApiReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                try {
+                    ytPlayer.pauseVideo();
+                } catch (err) {}
+            }
+            updateBgMusicBtn();
+        }
+
+        function updateBgMusicBtn() {
+            const btn = document.getElementById('bg-music-btn');
+            if (!btn) return;
+            if (bgMusicPlaying) {
+                btn.innerHTML = '<i class="fa-solid fa-music fa-bounce"></i><span class="hidden sm:inline">מוזיקה פועלת</span>';
+                btn.classList.remove('text-slate-400');
+                btn.classList.add('text-emerald-400');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-music"></i><span class="hidden sm:inline">מוזיקה מושתקת</span>';
+                btn.classList.remove('text-emerald-400');
+                btn.classList.add('text-slate-400');
+            }
+        }
+
+        // Load YouTube IFrame API (best-effort)
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            try {
+                ytPlayer = new YT.Player('yt-bg-player', {
+                    height: '10',
+                    width: '10',
+                    videoId: '5cIE1Vz_PuI',
+                    playerVars: {
+                        'autoplay': 0,
+                        'loop': 1,
+                        'playlist': '5cIE1Vz_PuI',
+                        'controls': 0,
+                        'disablekb': 1,
+                        'fs': 0,
+                        'modestbranding': 1,
+                        'playsinline': 1
+                    },
+                    events: {
+                        'onReady': function() { ytApiReady = true; }
+                    }
+                });
+            } catch (e) {
+                ytApiReady = false;
+            }
+        }
+
+        function toggleBgMusic() {
+            if (bgMusicPlaying) {
+                stopBgLoop();
+            } else {
+                startBgLoop();
+            }
+        }
+
+        // Auto-start background music on first user interaction
+        document.addEventListener('click', function autoStartBgMusic() {
+            if (!bgMusicPlaying) {
+                startBgLoop();
+            }
+        }, { once: true });
+
+        // --- SOUND SYNTHESIS ENGINE (Tone.js) ---
+        let audioEnabled = true;
+        let synth = null;
+
+        async function initAudio() {
+            if (!synth) {
+                await Tone.start();
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -6;
+            }
+        }
+
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById('audio-btn');
+            if (audioEnabled) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i><span class="hidden sm:inline">אפקטים</span>';
+                btn.classList.remove('text-slate-500');
+                btn.classList.add('text-amber-400');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i><span class="hidden sm:inline">אפקטים מושתקים</span>';
+                btn.classList.remove('text-amber-400');
+                btn.classList.add('text-slate-500');
+            }
+        }
+
+        // Kosher Phone DTMF Beep Simulation
+        function playDtmfBeep(digit) {
+            if (!audioEnabled) return;
+            initAudio().then(() => {
+                const notes = { 1: "C5", 2: "D5", 3: "E5", 4: "G5" };
+                synth.triggerAttackRelease(notes[digit] || "C5", "16n");
+            });
+        }
+
+        function playSuccessSound() {
+            if (!audioEnabled) return;
+            initAudio().then(() => {
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                synth.triggerAttackRelease("C6", "8n", now + 0.3);
+            });
+        }
+
+        function playErrorSound() {
+            if (!audioEnabled) return;
+            initAudio().then(() => {
+                const now = Tone.now();
+                synth.triggerAttackRelease("F3", "8n", now);
+                synth.triggerAttackRelease("E3", "4n", now + 0.15);
+            });
+        }
+
+        // --- MELODIES FOR HASIDIC / HAREDI MUSIC INTROS ---
+        const melodies = {
+            maozTzur: [
+                { note: "C4", dur: "4n", time: 0 },
+                { note: "F4", dur: "4n", time: 0.4 },
+                { note: "C4", dur: "4n", time: 0.8 },
+                { note: "F4", dur: "8n", time: 1.2 },
+                { note: "G4", dur: "8n", time: 1.4 },
+                { note: "A4", dur: "2n", time: 1.6 },
+                { note: "Bb4", dur: "4n", time: 2.2 },
+                { note: "A4", dur: "4n", time: 2.6 },
+                { note: "G4", dur: "4n", time: 3.0 },
+                { note: "F4", dur: "2n", time: 3.4 }
+            ],
+            vesamachta: [
+                { note: "D4", dur: "8n", time: 0 },
+                { note: "F4", dur: "8n", time: 0.25 },
+                { note: "A4", dur: "4n", time: 0.5 },
+                { note: "A4", dur: "8n", time: 0.9 },
+                { note: "Bb4", dur: "8n", time: 1.15 },
+                { note: "A4", dur: "8n", time: 1.4 },
+                { note: "G4", dur: "8n", time: 1.65 },
+                { note: "F4", dur: "4n", time: 1.9 },
+                { note: "E4", dur: "4n", time: 2.3 },
+                { note: "D4", dur: "2n", time: 2.7 }
+            ],
+            yevarechecha: [
+                { note: "E4", dur: "4n", time: 0 },
+                { note: "G#4", dur: "4n", time: 0.4 },
+                { note: "B4", dur: "4n", time: 0.8 },
+                { note: "E5", dur: "2n", time: 1.2 },
+                { note: "D5", dur: "8n", time: 1.8 },
+                { note: "C5", dur: "8n", time: 2.05 },
+                { note: "B4", dur: "4n", time: 2.3 },
+                { note: "A4", dur: "4n", time: 2.7 },
+                { note: "G#4", dur: "2n", time: 3.1 }
+            ],
+            odYishama: [
+                { note: "A4", dur: "8n", time: 0 },
+                { note: "B4", dur: "8n", time: 0.25 },
+                { note: "C5", dur: "4n", time: 0.5 },
+                { note: "C5", dur: "4n", time: 0.9 },
+                { note: "D5", dur: "8n", time: 1.3 },
+                { note: "C5", dur: "8n", time: 1.55 },
+                { note: "B4", dur: "4n", time: 1.8 },
+                { note: "A4", dur: "2n", time: 2.2 }
+            ],
+            haneirotHalalu: [
+                { note: "D4", dur: "4n", time: 0 },
+                { note: "G4", dur: "4n", time: 0.4 },
+                { note: "Bb4", dur: "4n", time: 0.8 },
+                { note: "A4", dur: "4n", time: 1.2 },
+                { note: "G4", dur: "4n", time: 1.6 },
+                { note: "F#4", dur: "4n", time: 2.0 },
+                { note: "G4", dur: "2n", time: 2.4 }
+            ],
+            simanTov: [
+                { note: "E4", dur: "8n", time: 0 },
+                { note: "E4", dur: "8n", time: 0.25 },
+                { note: "F4", dur: "8n", time: 0.5 },
+                { note: "G#4", dur: "4n", time: 0.75 },
+                { note: "A4", dur: "4n", time: 1.15 },
+                { note: "G#4", dur: "8n", time: 1.55 },
+                { note: "F4", dur: "8n", time: 1.8 },
+                { note: "E4", dur: "2n", time: 2.05 }
+            ]
+        };
+
+        function playMelodyByKey(key) {
+            if (!audioEnabled || !melodies[key]) return;
+            // Temporarily lower background music volume during musical intro question
+            const prevBg = bgMusicPlaying;
+            if (prevBg && bgSynth) {
+                bgSynth.volume.value = -28;
+                setTimeout(() => {
+                    if (bgSynth) bgSynth.volume.value = -16;
+                }, 4200);
+            }
+            initAudio().then(() => {
+                const now = Tone.now() + 0.1;
+                melodies[key].forEach(n => {
+                    synth.triggerAttackRelease(n.note, n.dur, now + n.time);
+                });
+            });
+        }
+
+        // --- MASSIVE 70+ HAREDI QUESTION & POLL DATABASE ---
+        const questionDatabase = [
+            // --- 1. CHANUKAH & HOLIDAYS (10 Questions) ---
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "מהו סכום כל הנרות שמדליקים בחנוכייה במשך כל שמונת ימי החנוכה (כולל השמש בכל לילה)?",
+                answers: ["36 נרות", "44 נרות", "40 נרות", "48 נרות"],
+                correct: 2,
+                explanation: "36 נרות המצווה (1+2+3+4+5+6+7+8) ועוד 8 נרות שמש = 44 נרות בסך הכל!",
+                image: "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "מדוע נהוג לאכול מאכלי חלב בחנוכה בנוסף לסופגניות ולביבות?",
+                answers: ["זכר לנס פך השמן", "זכר למעשה יהודית שהאכילה את הולופרנס גבינה", "מנהג שהחל במאה ה-20", "כדי לשבוע לפני ההדלקה"],
+                correct: 2,
+                explanation: "יהודית בת יוחנן כהן גדול האכילה את ראש הצבא היווני גבינה מלוחה כדי שיצמא וישתה יין ויירדם.",
+                image: "https://images.unsplash.com/photo-1514517220017-8ce97a34a7b6?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "איזה תנא או אמורא מוזכר בגמרא כמי ששאל 'מאי חנוכה'?",
+                answers: ["רבי עקיבא", "רב כהנא", "רבי יוחנן בן זכאי", "רב אשי"],
+                correct: 2,
+                explanation: "במסכת שבת דף כ\"א עמוד ב' שואל רב כהנא 'מאי חנוכה?' ומביא את סיפור פך השמן.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "מהם ראשי התיבות של האותיות נ.ג.ה.ש שעל הסביבון בחוץ לארץ?",
+                answers: ["נס גדול היה שם", "נרות גדולים הדליקו שם", "נס גלוי היה שמונה", "נפלאות גדולות היו שם"],
+                correct: 1,
+                explanation: "בחו\"ל כתוב נ.ג.ה.ש (נס גדול היה שם) ובארץ ישראל נ.ג.ה.פ (נס גדול היה פה).",
+                image: "https://images.unsplash.com/photo-1576085898323-218337e3e43c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "כמה ימים נמשכת חגיגת חנוכה ומדוע?",
+                answers: ["7 ימים כנגד המנורה", "8 ימים כנגד נס פך השמן וחנוכת המזבח", "10 ימים כנגד עשרת הדיברות", "6 ימים כנגד ימי הבריאה"],
+                correct: 2,
+                explanation: "פך השמן שהספיק ליום אחד דלק שמונה ימים עד שהספיקו לכתוש זיתים טהורים חדשים.",
+                image: "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "מאיזה שבט היו החשמונאים (מתתיהו ובניו)?",
+                answers: ["שבט יהודה", "שבט לוי (כהנים)", "שבט בנימין", "שבט אפרים"],
+                correct: 2,
+                explanation: "מתתיהו בן יוחנן כהן גדול היה כהן משבט לוי ממודיעין.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "מה מברכים בלילה הראשון של חנוכה שלא מברכים בשאר הלילות?",
+                answers: ["להדליק נר של חנוכה", "שעשה ניסים", "שהחיינו וקיימנו והגיענו לזמן הזה", "בורא מאורי האש"],
+                correct: 3,
+                explanation: "בלילה הראשון מברכים שלוש ברכות: להדליק נר, שעשה ניסים ושהחיינו.",
+                image: "https://images.unsplash.com/photo-1576085898323-218337e3e43c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "איזו פרשה קוראים תמיד בשבת חנוכה?",
+                answers: ["פרשת בראשית", "פרשת מקץ (ולעיתים גם וישב)", "פרשת שמות", "פרשת יתרו"],
+                correct: 2,
+                explanation: "שבת חנוכה חלה תמיד בפרשת מקץ (וכשיש שתי שבתות בחנוכה, הראשונה בוישב והשנייה במקץ).",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "איזה חג יהודי נקרא בתורה 'חג הקציר' וגם 'יום הביכורים'?",
+                answers: ["פסח", "שבועות", "סוכות", "ראש השנה"],
+                correct: 2,
+                explanation: "חג השבועות מציין את זמן מתן תורתנו וגם את חג הקציר והביכורים.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "chanukah",
+                categoryName: "חנוכה וחגים",
+                question: "כמה מינים יש בארבעת המינים של חג הסוכות (בספירה כוללת של כל הענפים והפירות)?",
+                answers: ["4 פריטים", "7 פריטים", "9 פריטים", "12 פריטים"],
+                correct: 2,
+                explanation: "אתרוג 1 + לולב 1 + 3 הדסים + 2 ערבות = 7 פריטים סך הכל!",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 2. HAREDI MUSIC & INTROS (10 Questions) ---
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "האזינו לפתיח הניגון המפורסם! איזה פיוט מושר במנגינה זו?",
+                answers: ["מעוז צור ישועתי", "הנרות הללו", "על הניסים", "יחד שבטי ישראל"],
+                correct: 1,
+                melody: "maozTzur",
+                explanation: "זוהי המנגינה המסורתית והמפורסמת ביותר של 'מעוז צור ישועתי' המושרת לאחר הדלקת נרות.",
+                image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "מי מבין הזמרים החרדיים הבאים זכה לכינוי 'מלך המוזיקה החסידית' והוציא את האלבום 'משיח'?",
+                answers: ["אברהם פריד", "מרדכי בן דוד (MBD)", "יעקב שוואקי", "ישי ריבו"],
+                correct: 2,
+                explanation: "מרדכי בן דוד (וורדיגר) נחשב לחלוץ ולמלך המוזיקה החסידית העכשווית עם להיטי ענק כמו 'משיח'.",
+                image: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "האזינו לפתיח! איזה ניגון חתונות ושמחה מוכר מתנגן כעת?",
+                answers: ["עוד יישמע בערי יהודה", "מי אדיר", "אשת חיל", "שלום עליכם"],
+                correct: 1,
+                melody: "odYishama",
+                explanation: "זהו הפתיח הקלאסי של 'עוד יישמע בערי יהודה ובחוצות ירושלים' שמרקיד כל חתונה חרדית!",
+                image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "מי הלחין ושר במקור את השיר המרגש 'רחם' שהפך לנכס צאן ברזל?",
+                answers: ["מוטי שטיינמץ", "יעקב שוואקי", "נפתלי קמפה", "זאנוויל ויינברגר"],
+                correct: 2,
+                explanation: "יעקב שוואקי פרץ לתודעה העולמית עם הלהיט 'רחם' (לחן של פינקי ובר).",
+                image: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "האזינו לפתיח ניגון החתונות התוסס! איזה שיר זה?",
+                answers: ["סימן טוב ומזל טוב", "קול ששון וקול שמחה", "יבנה המקדש", "אשר ברא"],
+                correct: 1,
+                melody: "simanTov",
+                explanation: "סימן טוב ומזל טוב ויהא לנו ולכל ישראל!",
+                image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "מי הזמר החסידי המפורסם ששר את הלהיטים 'תניא', 'עלה קטן שלי' ו'הנני בידך'?",
+                answers: ["אברהם פריד", "ליפא שמלצר", "שמילי אונגר", "בני פרידמן"],
+                correct: 1,
+                explanation: "אברהם פריד הוא אחד מעמודי התווך של המוזיקה היהודית עם עשרות אלבומים ולהיטים.",
+                image: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "מי הוא המלחין החסידי הנודע שהלחין את 'רחם', 'מנורה' ו'יברכך'?",
+                answers: ["יוסי גרין", "פינקי ובר", "איצי וולדנר", "אלי לאופר"],
+                correct: 2,
+                explanation: "פינקי ובר הוא מגדולי מלחיני הרגש בדורנו.",
+                image: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "האזינו לפתיח החנוכה! איזה קטע מתנגן כעת?",
+                answers: ["הנרות הללו", "מעוז צור", "יוונים נקבצו עלי", "באנו חושך לגרש"],
+                correct: 1,
+                melody: "haneirotHalalu",
+                explanation: "זוהי המנגינה המסורתית של 'הנרות הללו אנחנו מדליקין'.",
+                image: "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "איזה זמר חרדי זכה להצלחה אדירה גם במגזר הכללי עם השירים 'תוכו רצוף אהבה' ו'לשוב הביתה'?",
+                answers: ["ישי ריבו", "חנן בן ארי", "עקיבא", "שולי רנד"],
+                correct: 1,
+                explanation: "ישי ריבו כבש את הבמות הגדולות בישראל עם שירים עמוקים מהמקורות.",
+                image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "music",
+                categoryName: "מוזיקה ופתיחים",
+                question: "איזו מקהלה חסידית מפורסמת פועלת בארה\"ב ומופיעה בחתונות הגדולות בעולם?",
+                answers: ["מקהלת שירה", "הגבעטרון", "מקהלת צדיקוב", "פרחי מיאמי"],
+                correct: 1,
+                explanation: "מקהלת 'שירה' (Shira Choir) היא מהמקהלות המובילות והמוכרות בעולם החסידי.",
+                image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 3. RABBIS & HAREDI HISTORY (10 Questions) ---
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "איזו ישיבה מכונה 'אם הישיבות' ונוסדה בליטא בשנת תקס\"ג (1803) על ידי רבי חיים?",
+                answers: ["ישיבת פוניבז'", "ישיבת וולוז'ין", "ישיבת מיר", "ישיבת סלבודקה"],
+                correct: 2,
+                explanation: "ישיבת וולוז'ין נוסדה ע\"י רבי חיים מוולוז'ין, תלמידו המובהק של הגר\"א.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "מי ייסד את מפעל 'הדף היומי' בכנסייה הגדולה הראשונה של אגודת ישראל בווינה (תרפ\"ג)?",
+                answers: ["החפץ חיים", "הרב מאיר שפירא מלובלין", "החזון איש", "הרב מפוניבז'"],
+                correct: 2,
+                explanation: "הגאון רבי מאיר שפירא מלובלין ייסד את לימוד הדף היומי שמאחד יהודים מכל העולם.",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "איזה ספר הלכה יסודי חיבר מרן הרב עובדיה יוסף זצ\"ל?",
+                answers: ["משנה ברורה", "יביע אומר", "אגרות משה", "שבט הלוי"],
+                correct: 2,
+                explanation: "שו\"ת 'יביע אומר' ו'יחווה דעת' הם מספרי היסוד המרכזיים של מרן הרב עובדיה יוסף זצ\"ל.",
+                image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "מה היה שמו הפרטי של בעל ה'חפץ חיים'?",
+                answers: ["רבי ישראל מאיר הכהן", "רבי אברהם ישעיהו קרליץ", "רבי אלעזר מנחם מן שך", "רבי משה פיינשטיין"],
+                correct: 1,
+                explanation: "רבי ישראל מאיר הכהן מראדין חיבר את 'חפץ חיים' על הלכות שמירת הלשון ואת ה'משנה ברורה'.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "לאן גלתה ישיבת מיר בשלמותה בתקופת מלחמת העולם השנייה וניצלה בנס?",
+                answers: ["לניו יורק", "לשנחאי שבסין", "ללונדון", "למונטריאול"],
+                correct: 2,
+                explanation: "כל בני ישיבת מיר ניצלו בזכות אשרות המעבר של חסיד אומות העולם סוגיהארה והגיעו לשנחאי.",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "מי הקים מחדש את ישיבת פוניבז' בבני ברק לאחר השואה?",
+                answers: ["הרב יוסף שלמה כהנמן", "הרב שך", "הסטייפלר", "הרב אהרן קוטלר"],
+                correct: 1,
+                explanation: "הגאון רבי יוסף שלמה כהנמן (הרב מפוניבז') הקים את הישיבה על גבעת פוניבז' בבני ברק.",
+                image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "באיזו עיר התגורר ונקבר הרמב\"ם (רבי משה בן מימון)?",
+                answers: ["ירושלים", "טבריה", "צפת", "חברון"],
+                correct: 2,
+                explanation: "הרמב\"ם פעל במצרים אך על פי בקשתו הובא לקבורה בטבריה.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "מי חיבר את הספר 'תניא' (ליקוטי אמרים)?",
+                answers: ["הבעל שם טוב", "המגיד ממזריטש", "האדמו\"ר הזקן (רבי שניאור זלמן מליאדי)", "רבי נחמן מברסלב"],
+                correct: 3,
+                explanation: "בעל התניא הוא מייסד חסידות חב\"ד.",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "מהו שמו של ספר היסוד בהלכה שחיבר רבי יוסף קארו בצפת?",
+                answers: ["שולחן ערוך", "משנה תורה", "ארבעה טורים", "חיי אדם"],
+                correct: 1,
+                explanation: "מרן הבית יוסף (רבי יוסף קארו) חיבר את השולחן ערוך שהתקבל בכל תפוצות ישראל.",
+                image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "rabbis",
+                categoryName: "רבנים והיסטוריה",
+                question: "איזה תואר נשא רבי חיים קנייבסקי זצ\"ל בפי כל?",
+                answers: ["שר התורה", "פוסק הדור", "זקן ראשי הישיבות", "העילוי מליטא"],
+                correct: 1,
+                explanation: "מרן הגר\"ח קנייבסקי כונה 'שר התורה' בשל בקיאותו העצומה בכל חלקי התורה.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 4. HALACHA & PARASHAT HASHAVUA (10 Questions) ---
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "כמה חומשים יש בתורה?",
+                answers: ["3 חומשים", "5 חומשים", "7 חומשים", "12 חומשים"],
+                correct: 2,
+                explanation: "חמישה חומשי תורה: בראשית, שמות, ויקרא, במדבר, דברים.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "איזו ברכה מברכים על תפוח אדמה מבושל או מטוגן?",
+                answers: ["בורא פרי העץ", "בורא פרי האדמה", "שהכל נהיה בדברו", "בורא מיני מזונות"],
+                correct: 2,
+                explanation: "תפוח אדמה גדל באדמה ולכן ברכתו 'בורא פרי האדמה'.",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "כמה ימים נמשכה המבול בימי נח (מטר על הארץ)?",
+                answers: ["7 ימים", "40 יום ו-40 לילה", "120 יום", "שנה תמימה"],
+                correct: 2,
+                explanation: "הגשם ירד 40 יום ו-40 לילה, והמים גברו על הארץ 150 יום.",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "מהי הברכה שמברכים על מים קרים כששותים אותם לרוויה?",
+                answers: ["שהכל נהיה בדברו", "בורא פרי הגפן", "בורא נפשות", "אשר יצר"],
+                correct: 1,
+                explanation: "על מים מברכים לפני השתייה 'שהכל נהיה בדברו' ולאחריה 'בורא נפשות'.",
+                image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "כמה מלאכות אסורות בשבת (ל\"ט מלאכות)?",
+                answers: ["24 מלאכות", "39 מלאכות", "49 מלאכות", "613 מלאכות"],
+                correct: 2,
+                explanation: "ל\"ט (39) אבות מלאכה נלמדו ממלאכת המשכן.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "באיזו פרשה מופיעים עשרת הדיברות בפעם הראשונה בתורה?",
+                answers: ["פרשת שמות", "פרשת יתרו", "פרשת משפטים", "פרשת ואתחנן"],
+                correct: 2,
+                explanation: "עשרת הדיברות נאמרו במעמד הר סיני בפרשת יתרו (וחזרו בפרשת ואתחנן).",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "איזה שבט לא קיבל נחלה בארץ ישראל אלא ערי מקלט וערים למגורים?",
+                answers: ["שבט יהודה", "שבט לוי", "שבט דן", "שבט גד"],
+                correct: 2,
+                explanation: "שבט לוי הוקדש לעבודת המקדש והוראת התורה ולכן 'ה' הוא נחלתו'.",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "מהי מצוות 'הפרשת חלה' מאיזו כמות קמח חייבים להפריש עם ברכה?",
+                answers: ["מ-500 גרם", "מ-1 ק\"ג", "מכ-1.666 ק\"ג (או 2.25 ק\"ג)", "מ-5 ק\"ג"],
+                correct: 3,
+                explanation: "שיעור חלה לברכה הוא כ-1.666 ק\"ג (לשיטת הגר\"ח נאה) או 2.25 ק\"ג (לשיטת החזון איש).",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "מהו שמו של אביו של משה רבנו?",
+                answers: ["קהת", "עמרם", "לוי", "אהרן"],
+                correct: 2,
+                explanation: "עמרם ויוכבד היו הוריהם של מרים, אהרן ומשה.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "halacha",
+                categoryName: "הלכה ופרשת שבוע",
+                question: "איזו ברכה מברכים על בננה?",
+                answers: ["בורא פרי העץ", "בורא פרי האדמה", "שהכל נהיה בדברו", "בורא מיני מזונות"],
+                correct: 2,
+                explanation: "גזע הבננה כלה מדי שנה ולכן דינה כירק וברכתה 'בורא פרי האדמה'.",
+                image: "https://images.unsplash.com/photo-1514517220017-8ce97a34a7b6?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 5. YIDDISH & HAREDI EXPRESSIONS (8 Questions) ---
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש המילה 'פארקערט' ביידיש?",
+                answers: ["בדיוק אותו דבר", "להפך / הפוך", "מהר מאוד", "מצוין"],
+                correct: 2,
+                explanation: "'פארקערט' פירושו להפך! ביטוי נפוץ מאוד בשיח הישיבתי.",
+                image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "כשאומרים בישיבה על בחור שהוא 'שפיץ', למה מתכוונים?",
+                answers: ["שהוא מאחר לסדר", "שהוא מבריק, חד ומוכשר במיוחד", "שהוא אוהב לישון", "שהוא עייף"],
+                correct: 2,
+                explanation: "'שפיץ' (חוד) הוא כינוי מחמיא לבחור חריף, מבריק ומוביל.",
+                image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש הביטוי 'גרויסע מציאה'?",
+                answers: ["מציאה גדולה (לעיתים נאמר בציניות)", "אבדה יקרה", "מתנה לחתונה", "ספר עתיק"],
+                correct: 1,
+                explanation: "מילולית: מציאה גדולה.",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה זה 'קוגל' (קיגל) במקור מהשפה הגרמנית/יידיש?",
+                answers: ["כדור / עגול (על שם הסיר העגול)", "תפוח אדמה", "סוכר שרוף", "פלפל שחור"],
+                correct: 1,
+                explanation: "Kugel פירושו כדור, על שם צורת הסיר שבו אפו אותו בעבר.",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש המילה 'אויבער חוכעם'?",
+                answers: ["חכם גדול באמת", "מתחכם / 'חכמולוג'", "ראש ישיבה", "צדיק נסתר"],
+                correct: 2,
+                explanation: "כינוי למי שמנסה להתחכם יתר על המידה.",
+                image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש האיחול 'א גוטן קוויטל' (פתקא טבא) שנוהגים לאחל בהושענא רבה?",
+                answers: ["חג שמח", "פתק טוב / חתימה טובה", "נסיעה טובה", "רפואה שלמה"],
+                correct: 2,
+                explanation: "בהושענא רבה נמסרים הפתקים, ולכן מאחלים 'פתקא טבא' או 'א גוטן קוויטל'.",
+                image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש הביטוי 'בלי נדר' ומדוע מקפידים לומר אותו?",
+                answers: ["כדי שלא להיכשל באיסור הפרת נדר", "זו ברכה לפרנסה", "כדי לסיים שיחה", "זהו שם של ספר"],
+                correct: 1,
+                explanation: "התורה מחמירה מאוד בקיום נדרים, לכן על כל הבטחה טובה מוסיפים 'בלי נדר'.",
+                image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "yiddish",
+                categoryName: "יידיש ומושגים",
+                question: "מה פירוש המילה 'היימיש'?",
+                answers: ["משפחתי, ביתי, חמים ואותנטי", "קר ומנוכר", "מודרני מאוד", "מהיר"],
+                correct: 1,
+                explanation: "'היימיש' (מלשון היים = בית) מתאר אווירה ביתית, חמה ומסורתית.",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 6. INTELLECT & CURRENT AFFAIRS (8 Questions) ---
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "חידה לוגית: לאב יש 4 בנים, ולכל בן יש אחות אחת. כמה ילדים יש לאב בסך הכל?",
+                answers: ["8 ילדים", "5 ילדים", "4 ילדים", "6 ילדים"],
+                correct: 2,
+                explanation: "4 בנים ואחות אחת משותפת לכולם = 5 ילדים בסך הכל!",
+                image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "מהי העיר הצפופה ביותר בישראל (וגם אחת הערים החרדיות המרכזיות)?",
+                answers: ["ירושלים", "בני ברק", "מודיעין עילית", "אלעד"],
+                correct: 2,
+                explanation: "בני ברק מחזיקה בתואר העיר הצפופה בישראל עם למעלה מ-29,000 תושבים לקמ\"ר!",
+                image: "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "איזו המצאה טכנולוגית ישראלית שינתה את עולם הניווט ברכב ונמכרה לגוגל ביותר ממיליארד דולר?",
+                answers: ["מובילאיי", "ווייז (Waze)", "דיסק און קי", "צ'ק פוינט"],
+                correct: 2,
+                explanation: "אפליקציית הניווט הישראלית Waze פותחה בישראל ונרכשה ע\"י גוגל.",
+                image: "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "חידה: מה שוקל יותר – קילוגרם של ברזל או קילוגרם של נוצות?",
+                answers: ["קילוגרם ברזל", "קילוגרם נוצות", "שניהם שוקלים בדיוק אותו דבר (1 ק\"ג)", "תלוי במזג האוויר"],
+                correct: 3,
+                explanation: "קילוגרם הוא קילוגרם! שניהם שוקלים בדיוק אותו דבר.",
+                image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "איזה ארגון חסד חרדי מפורסם מפעיל מערך מתנדבים ענק להצלת חיים ב-90 שניות?",
+                answers: ["איחוד הצלה", "יד שרה", "עזר מציון", "זק\"א"],
+                correct: 1,
+                explanation: "איחוד הצלה מפעיל אלפי חובשים ופרמדיקים מתנדבים על אופנועי חירום בכל הארץ.",
+                image: "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "איזה ארגון מפעיל את מאגר מח העצם היהודי הגדול בעולם ומסייע לחולי סרטן?",
+                answers: ["עזר מציון", "חסדי נעמי", "לב לאחים", "קרן היסוד"],
+                correct: 1,
+                explanation: "עזר מציון מפעיל את המאגר הלאומי לתורמי מח עצם שהציל אלפי חיים.",
+                image: "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "כמה חודשים בשנה יש בהם 28 ימים?",
+                answers: ["רק חודש אחד (פברואר)", "6 חודשים", "כל 12 החודשים!", "4 חודשים"],
+                correct: 3,
+                explanation: "בכל 12 החודשים בשנה יש לפחות 28 ימים!",
+                image: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "intellect",
+                categoryName: "אקטואליה ואינטלקט",
+                question: "מהי העיר החרדית הצעירה שהוקמה באזור השומרון ומכונה 'עיר התורה והחסידות'?",
+                answers: ["מודיעין עילית (קריית ספר)", "ביתר עילית", "אלעד", "רכסים"],
+                correct: 1,
+                explanation: "מודיעין עילית היא הגדולה בערים החרדיות החדשות שהוקמו בעשורים האחרונים.",
+                image: "https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 7. SCIENCE & LAND OF ISRAEL (8 Questions) ---
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "איזה ויטמין הגוף שלנו מייצר באופן טבעי בעת חשיפה לאור השמש?",
+                answers: ["ויטמין C", "ויטמין D", "ויטמין B12", "ויטמין A"],
+                correct: 2,
+                explanation: "קרני השמש מעודדות את העור לייצר ויטמין D החיוני לחיזוק העצמות.",
+                image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "מהו היסוד הכימי הנפוץ ביותר ביקום כולו?",
+                answers: ["חמצן", "מימן", "פחמן", "ברזל"],
+                correct: 2,
+                explanation: "מימן (Hydrogen) מהווה כ-75% מכלל המסה הרגילה ביקום.",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "מהו המקום הנמוך ביותר בעולם שנמצא בארץ ישראל?",
+                answers: ["הכנרת", "ים המלח", "מפרץ אילת", "עמק החולה"],
+                correct: 2,
+                explanation: "חופי ים המלח נמצאים בגובה של כ-430 מטר מתחת לפני הים – המקום היבשתי הנמוך בעולם!",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "כמה זמן לוקח לאור השמש להגיע מהשמש לכדור הארץ?",
+                answers: ["שנייה אחת", "כ-8 דקות ו-20 שניות", "שעה שלמה", "24 שעות"],
+                correct: 2,
+                explanation: "השמש נמצאת במרחק של כ-150 מיליון ק\"מ מאיתנו, והאור עובר זאת ב-8 דקות.",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "מהו האיבר הגדול ביותר בגוף האדם?",
+                answers: ["הכבד", "העור", "המוח", "הריאות"],
+                correct: 2,
+                explanation: "העור הוא האיבר הגדול והכבד ביותר בגוף האדם.",
+                image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "איזה הר בגליל העליון הוא ההר הגבוה ביותר בתחומי הקו הירוק בישראל?",
+                answers: ["הר תבור", "הר מירון", "הר הכרמל", "הר ארבל"],
+                correct: 2,
+                explanation: "פסגת הר מירון מתנשאת לגובה 1,208 מטרים מעל פני הים.",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "ממה עשוי היהלום בטבע?",
+                answers: ["ברזל דחוס", "פחמן טהור", "זכוכית", "זהב לבן"],
+                correct: 2,
+                explanation: "יהלום הוא צורה גבישית דחוסה של היסוד פחמן.",
+                image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "science",
+                categoryName: "מדע וארץ ישראל",
+                question: "באיזו טמפרטורה מים רותחים בגובה פני הים?",
+                answers: ["80 מעלות צלזיוס", "100 מעלות צלזיוס", "120 מעלות צלזיוס", "50 מעלות צלזיוס"],
+                correct: 2,
+                explanation: "נקודת הרתיחה של מים טהורים בגובה פני הים היא 100 מעלות צלזיוס.",
+                image: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=800&q=80"
+            },
+
+            // --- 8. POLLS: FOOD, MARRIAGE & HOBBIES (10 Polls) ---
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר ליל שישי: מהו המאכל המנצח של שולחן ליל שישי בישיבות ובבתים?",
+                answers: ["צ'ולנט (חמין) חם", "קוגל תפוחי אדמה", "קוגל ירושלמי מתוק-חריף", "יאפצ'יק"],
+                correct: 0,
+                explanation: "אין על אווירת ליל שישי! כל אחד והטעם שלו – המהיר מביניכם זכה בנקודות!",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר זוגיות ושלום בית: מהי המחווה הקטנה שהכי משמחת בסוף יום עמוס?",
+                answers: ["כוס קפה/תה מוכנה", "מילה טובה והערכה", "עזרה מפתיעה בבית", "יציאה קצרה להתאווררות"],
+                correct: 0,
+                explanation: "שלום בית נבנה מהדברים הקטנים והטובים! כל הכבוד למהירות התגובה.",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר תחביבים ופנאי: מהי הדרך הכי טובה לנקות את הראש בבין הזמנים?",
+                answers: ["טיול מעיינות בצפון", "לימוד בחברותא בכיף", "מנגל משפחתי בפארק", "קריאת ספר מתח טוב"],
+                correct: 0,
+                explanation: "בין הזמנים נועד לצבור כוחות מחודשים לגוף ולנשמה!",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר קידוש בשבת בבוקר: מה הדבר הראשון שאתם ניגשים אליו בשולחן הקידוש?",
+                answers: ["הערינג (דג מלוח) וקרקרים", "קוגל אטריות חם", "עוגת גבינה / שמרים", "קצת טשולנט של בוקר"],
+                correct: 0,
+                explanation: "קידוש של שבת בבוקר הוא מוסד תרבותי בפני עצמו!",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר חנוכה: איזו סופגנייה לוקחת בגדול?",
+                answers: ["קלאסית עם ריבת תות ואבקת סוכר", "ריבת חלב מפנקת", "שוקולד / פררו רושה", "לביבות תפוחי אדמה עדיפות!"],
+                correct: 0,
+                explanation: "העיקר לברך 'בורא מיני מזונות' בכוונה!",
+                image: "https://images.unsplash.com/photo-1514517220017-8ce97a34a7b6?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר זוגיות: מה הסוד לאירוח שבת מוצלח ושליו?",
+                answers: ["להכין הכל כבר ביום חמישי", "חלוקת תפקידים ברורה מראש", "לא להילחץ אם משהו נשכח", "שירים וזמירות שבת סביב השולחן"],
+                correct: 0,
+                explanation: "מי שטורח בערב שבת אוכל בשבת – בשמחה ובשלווה!",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר סעודה שלישית: איזה שיר הכי מרגש אתכם בשעת רעוא דרעווין?",
+                answers: ["ידיד נפש", "מזמור לדוד ה' רועי", "אשת חיל", "ניגוני התעוררות חסידיים"],
+                correct: 0,
+                explanation: "שעת סעודה שלישית היא שעת רצון מיוחדת במינה.",
+                image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר תחביבים: איזה כישרון הייתם שמחים שיהיה לכם?",
+                answers: ["לנגן על פסנתר / אורגן", "להיות בעל קורא ומנגן מומחה", "לדעת לבשל כמו שף", "זיכרון צילומי לגמרא"],
+                correct: 0,
+                explanation: "יהי רצון שתזכו לכל הטוב שבעולם!",
+                image: "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר קפה של בוקר: איך אתם אוהבים את הקפה שלכם לפני שחרית/לימוד?",
+                answers: ["נס קפה חלבי מפנק", "קפה שחור חזק (בוץ)", "תה עם נענע / לימון", "מים קרים ורעננים"],
+                correct: 0,
+                explanation: "העיקר שנותן כוח לעבודת הבורא!",
+                image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                category: "polls",
+                categoryName: "סקרי אוכל וזוגיות",
+                isPoll: true,
+                question: "סקר מוצאי שבת (מלווה מלכה): מה הכי כיף לאכול בסעודת מלווה מלכה?",
+                answers: ["פיצה ביתית חמה", "בורקסים וביצה קשה", "שאריות של החמין מצהריים", "טוסט מפנק עם ירקות"],
+                correct: 0,
+                explanation: "סעודת מלווה מלכה היא סגולה לפרנסה ובריאות לכל השבוע!",
+                image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        // --- GAME STATE ---
+        let gameState = {
+            p1: { name: "משפחת כהן", phone: "052-7612345", score: 0, locked: false, lastChoice: null },
+            p2: { name: "משפחת לוי", phone: "054-8498765", score: 0, locked: false, lastChoice: null },
+            questions: [],
+            currentIndex: 0,
+            timer: 15,
+            timerInterval: null,
+            roundActive: false
+        };
+
+        // --- SCREEN NAVIGATION & START ---
+        function startGame() {
+            const p1Name = document.getElementById('p1-name').value.trim();
+            const p1Phone = document.getElementById('p1-phone').value.trim();
+            const p2Name = document.getElementById('p2-name').value.trim();
+            const p2Phone = document.getElementById('p2-phone').value.trim();
+            const errorBox = document.getElementById('setup-error');
+
+            if (!p1Name || !p2Name || !p1Phone || !p2Phone) {
+                errorBox.textContent = "אנא מלאו את שמות שני השחקנים ומספרי הטלפון הכשרים שלהם כדי להתחיל.";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            errorBox.classList.add('hidden');
+
+            // Gather selected categories
+            const checkedCats = Array.from(document.querySelectorAll('#category-checkboxes input:checked')).map(cb => cb.value);
+            if (checkedCats.length === 0) {
+                errorBox.textContent = "יש לבחור לפחות קטגוריית שאלות אחת!";
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Filter & Shuffle questions
+            let pool = questionDatabase.filter(q => checkedCats.includes(q.category));
+            pool = pool.sort(() => Math.random() - 0.5);
+            const limit = parseInt(document.getElementById('question-count').value);
+            gameState.questions = pool.slice(0, Math.min(limit, pool.length));
+
+            // Set Player Info
+            gameState.p1 = { name: p1Name, phone: p1Phone, score: 0, locked: false, lastChoice: null };
+            gameState.p2 = { name: p2Name, phone: p2Phone, score: 0, locked: false, lastChoice: null };
+            gameState.currentIndex = 0;
+
+            localRole = document.getElementById('local-role').value;
+            const roomInputVal = document.getElementById('room-code').value || "SHABAT77";
+            subscribeToRoom(roomInputVal);
+
+            // Update UI Headers
+            document.getElementById('display-p1-name').textContent = p1Name;
+            document.getElementById('display-p1-phone').textContent = p1Phone;
+            document.getElementById('pad1-name').textContent = p1Name;
+            document.getElementById('p1-score').textContent = "0";
+
+            document.getElementById('display-p2-name').textContent = p2Name;
+            document.getElementById('display-p2-phone').textContent = p2Phone;
+            document.getElementById('pad2-name').textContent = p2Name;
+            document.getElementById('p2-score').textContent = "0";
+
+            // Switch Screens
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('winner-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+
+            initAudio();
+            if (!bgMusicPlaying) {
+                startBgLoop();
+            }
+            loadQuestion();
+            broadcastGameState("start_game");
+        }
+
+        function resetToSetup() {
+            clearInterval(gameState.timerInterval);
+            gameState.roundActive = false;
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('winner-screen').classList.add('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        // --- LOAD QUESTION ---
+        function loadQuestion(fromRemote = false) {
+            const q = gameState.questions[gameState.currentIndex];
+            if (!q) return;
+            if (!fromRemote) {
+                gameState.roundActive = true;
+                gameState.p1.locked = false;
+                gameState.p2.locked = false;
+                gameState.p1.lastChoice = null;
+                gameState.p2.lastChoice = null;
+            }
+
+            // Reset Keypads Visuals
+            document.getElementById('pad1-screen').textContent = "הקש 1 - 4";
+            document.getElementById('pad1-status').textContent = "ממתין להקשה...";
+            document.getElementById('pad2-screen').textContent = "הקש 1 - 4";
+            document.getElementById('pad2-status').textContent = "ממתין להקשה...";
+            document.getElementById('p1-board').classList.remove('ring-4', 'ring-blue-400', 'ring-emerald-400');
+            document.getElementById('p2-board').classList.remove('ring-4', 'ring-rose-400', 'ring-emerald-400');
+
+            // Update Progress & Category
+            document.getElementById('q-counter').textContent = `שאלה ${gameState.currentIndex + 1} מתוך ${gameState.questions.length}`;
+            document.getElementById('q-category-badge').textContent = q.categoryName;
+            document.getElementById('q-text').textContent = q.question;
+
+            // Image & Fallbacks
+            const imgEl = document.getElementById('q-image');
+            imgEl.src = q.image;
+            imgEl.onerror = function() {
+                this.src = `https://placehold.co/800x450/1e293b/eab308?text=${encodeURIComponent(q.categoryName)}`;
+            };
+
+            // Music Overlay Check
+            const musicOverlay = document.getElementById('music-player-overlay');
+            if (q.melody) {
+                musicOverlay.classList.remove('hidden');
+                setTimeout(() => playMelodyByKey(q.melody), 400);
+            } else {
+                musicOverlay.classList.add('hidden');
+            }
+
+            // Poll Badge Check
+            const pollBadge = document.getElementById('poll-badge');
+            if (q.isPoll) {
+                pollBadge.classList.remove('hidden');
+            } else {
+                pollBadge.classList.add('hidden');
+            }
+
+            // Populate Answers & Reset Styling (keeping the direct click buttons for Player A & Player B!)
+            for (let i = 1; i <= 4; i++) {
+                const box = document.getElementById(`ans-box-${i}`);
+                box.className = "p-3 rounded-xl bg-slate-800/90 border-2 border-slate-700 flex flex-col justify-between gap-2 transition-all";
+                document.getElementById(`ans-text-${i}`).textContent = q.answers[i - 1];
+            }
+
+            document.getElementById('round-feedback').classList.add('hidden');
+
+            // Start 15-Second Countdown
+            startTimer();
+        }
+
+        function playCurrentMusicIntro() {
+            const q = gameState.questions[gameState.currentIndex];
+            if (q && q.melody) {
+                playMelodyByKey(q.melody);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timer = 15;
+            updateTimerUI();
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                updateTimerUI();
+
+                if (gameState.timer <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    endRound(null, true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timer-text').textContent = gameState.timer;
+            const ring = document.getElementById('timer-ring');
+            const pct = (gameState.timer / 15) * 100;
+            ring.setAttribute('stroke-dasharray', `${pct}, 100`);
+
+            if (gameState.timer <= 5) {
+                ring.classList.remove('text-amber-400');
+                ring.classList.add('text-red-500');
+            } else {
+                ring.classList.remove('text-red-500');
+                ring.classList.add('text-amber-400');
+            }
+        }
+
+        // --- PLAYER INPUT HANDLER (FIRST TO PRESS WINS!) ---
+        function handlePlayerInput(playerNum, choice) {
+            if (!gameState.roundActive) return;
+            if (localRole !== "both" && String(playerNum) !== localRole) return;
+
+            const player = playerNum === 1 ? gameState.p1 : gameState.p2;
+            if (player.locked) return; // Player already guessed wrong this round
+
+            // Visual Button Press Effect
+            const keyBtn = document.getElementById(`p${playerNum}-key-${choice}`);
+            if (keyBtn) {
+                keyBtn.classList.add('keypad-pressed');
+                setTimeout(() => keyBtn.classList.remove('keypad-pressed'), 180);
+            }
+
+            playDtmfBeep(choice);
+            document.getElementById(`pad${playerNum}-screen`).textContent = `הוקש: [ ${choice} ]`;
+
+            const q = gameState.questions[gameState.currentIndex];
+            const isCorrect = q.isPoll ? true : (choice === q.correct);
+
+            if (isCorrect) {
+                // FIRST TO PRESS CORRECTLY WINS THE ROUND!
+                clearInterval(gameState.timerInterval);
+                gameState.roundActive = false;
+
+                // Speed Bonus Calculation (Base 100 + up to 50 speed points)
+                const pointsEarned = 100 + (gameState.timer * 3);
+                player.score += pointsEarned;
+                document.getElementById(`p${playerNum}-score`).textContent = player.score;
+
+                document.getElementById(`pad${playerNum}-status`).textContent = `זכייה! +${pointsEarned} נק'`;
+                document.getElementById(`p${playerNum}-board`).classList.add('ring-4', 'ring-emerald-400');
+
+                playSuccessSound();
+                endRound(playerNum, false, choice, pointsEarned);
+                broadcastGameState("player_won_round");
+            } else {
+                // Wrong Answer: Lock this player for the rest of this question so the opponent has a chance!
+                player.locked = true;
+                playErrorSound();
+                document.getElementById(`pad${playerNum}-status`).textContent = "טעות! הקו ננעל לסיבוב זה";
+                document.getElementById(`pad${playerNum}-screen`).textContent = "שגוי ✖";
+
+                const wrongBox = document.getElementById(`ans-box-${choice}`);
+                wrongBox.classList.remove('border-slate-700');
+                wrongBox.classList.add('border-red-500', 'bg-red-950/50', 'opacity-60');
+
+                // If both players locked out, end round
+                if (gameState.p1.locked && gameState.p2.locked) {
+                    clearInterval(gameState.timerInterval);
+                    endRound(null, false);
+                }
+                broadcastGameState("player_wrong");
+            }
+        }
+
+        function endRound(winnerNum, isTimeout, chosenAns = null, points = 0) {
+            gameState.roundActive = false;
+            const q = gameState.questions[gameState.currentIndex];
+
+            // Highlight Correct Answer (if not a poll)
+            if (!q.isPoll) {
+                const correctBox = document.getElementById(`ans-box-${q.correct}`);
+                correctBox.classList.remove('border-slate-700', 'bg-slate-800/90');
+                correctBox.classList.add('border-emerald-400', 'bg-emerald-950/70', 'scale-[1.02]');
+            } else if (chosenAns) {
+                const chosenBox = document.getElementById(`ans-box-${chosenAns}`);
+                chosenBox.classList.remove('border-slate-700');
+                chosenBox.classList.add('border-amber-400', 'bg-amber-950/60');
+            }
+
+            // Show Feedback Banner
+            const feedbackBox = document.getElementById('round-feedback');
+            const titleEl = document.getElementById('feedback-title');
+            const descEl = document.getElementById('feedback-desc');
+
+            if (winnerNum) {
+                const winnerName = winnerNum === 1 ? gameState.p1.name : gameState.p2.name;
+                titleEl.innerHTML = `<i class="fa-solid fa-bolt text-amber-400 ml-1"></i> ${winnerName} לחצו ראשונים וזכו ב-${points} נקודות!`;
+            } else if (isTimeout) {
+                titleEl.innerHTML = `<i class="fa-solid fa-hourglass-end text-red-400 ml-1"></i> הזמן נגמר! אף אחד לא הספיק להקיש בזמן.`;
+            } else {
+                titleEl.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400 ml-1"></i> שני השחקנים טעו בסיבוב זה!`;
+            }
+
+            descEl.textContent = q.explanation;
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            gameState.currentIndex++;
+            if (gameState.currentIndex < gameState.questions.length) {
+                loadQuestion();
+                broadcastGameState("next_question");
+            } else {
+                showFinalWinner();
+                broadcastGameState("game_finished");
+            }
+        }
+
+        function showFinalWinner() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('winner-screen').classList.remove('hidden');
+
+            const p1 = gameState.p1;
+            const p2 = gameState.p2;
+
+            document.getElementById('final-p1-name').textContent = p1.name;
+            document.getElementById('final-p1-phone').textContent = p1.phone;
+            document.getElementById('final-p1-score').textContent = `${p1.score} נק'`;
+
+            document.getElementById('final-p2-name').textContent = p2.name;
+            document.getElementById('final-p2-phone').textContent = p2.phone;
+            document.getElementById('final-p2-score').textContent = `${p2.score} נק'`;
+
+            const headline = document.getElementById('winner-headline');
+            const subtext = document.getElementById('winner-subtext');
+
+            if (p1.score > p2.score) {
+                headline.textContent = `המנצחים הגדולים: ${p1.name}!`;
+                subtext.textContent = `כל הכבוד! שלטתם במקשים והובלתם בפער מרשים של ${p1.score - p2.score} נקודות.`;
+                document.getElementById('final-card-1').classList.add('ring-4', 'ring-amber-400');
+            } else if (p2.score > p1.score) {
+                headline.textContent = `המנצחים הגדולים: ${p2.name}!`;
+                subtext.textContent = `כל הכבוד! שלטתם במקשים והובלתם בפער מרשים של ${p2.score - p1.score} נקודות.`;
+                document.getElementById('final-card-2').classList.add('ring-4', 'ring-amber-400');
+            } else {
+                headline.textContent = `תיקו מותח במיוחד!`;
+                subtext.textContent = `שני הצדדים הפגינו ידע ומהירות שיא עם ${p1.score} נקודות לכל צד!`;
+            }
+
+            playSuccessSound();
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // --- KEYBOARD LISTENERS FOR FAST BUZZING ---
+        document.addEventListener('keydown', (e) => {
+            if (!gameState.roundActive) return;
+
+            // Ignore if typing inside an input
+            if (document.activeElement.tagName === 'INPUT') return;
+
+            const key = e.key.toLowerCase();
+
+            // Player 1 Keys: 1, 2, 3, 4
+            if (['1', '2', '3', '4'].includes(key)) {
+                handlePlayerInput(1, parseInt(key));
+            }
+            // Player 2 Keys: Q, W, E, R (or Hebrew layout equivalents /, ', ק, ר)
+            else if (key === 'q' || key === '/') {
+                handlePlayerInput(2, 1);
+            } else if (key === 'w' || key === "'") {
+                handlePlayerInput(2, 2);
+            } else if (key === 'e' || key === 'ק') {
+                handlePlayerInput(2, 3);
+            } else if (key === 'r' || key === 'ר') {
+                handlePlayerInput(2, 4);
+            }
+        });
+
+        // Expose functions used by inline onclick handlers to window in module scope
+        function copyRoomLink() {
+            const code = (document.getElementById('room-code')?.value || 'SHABAT77').trim().toUpperCase();
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', code);
+            const shareText = `הצטרפו למשחק קליקרים לחדר: ${code} | קישור: ${url.toString()}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            const badge = document.getElementById('sync-badge');
+            if (badge) {
+                badge.innerHTML = '<i class="fa-solid fa-clipboard-check text-emerald-400"></i> קישור החדר הועתק!';
+            }
+        }
+
+        // Load room code from URL query if present
+        const urlRoomParam = new URLSearchParams(window.location.search).get('room');
+        if (urlRoomParam && document.getElementById('room-code')) {
+            document.getElementById('room-code').value = urlRoomParam.toUpperCase();
+        }
+
+        window.copyRoomLink = copyRoomLink;
+        window.toggleBgMusic = toggleBgMusic;
+        window.toggleAudio = toggleAudio;
+        window.resetToSetup = resetToSetup;
+        window.startGame = startGame;
+        window.handlePlayerInput = handlePlayerInput;
+        window.playCurrentMusicIntro = playCurrentMusicIntro;
+        window.nextQuestion = nextQuestion;
+    </script>
+</body>
+</html>
